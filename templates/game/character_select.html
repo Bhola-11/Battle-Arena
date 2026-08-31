@@ -1,0 +1,151 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}Character Select — Battle Arena{% endblock %}
+
+{% block extra_css %}
+<link rel="stylesheet" href="{% static 'css/character_select.css' %}">
+{% endblock %}
+
+{% block content %}
+<div class="container">
+    <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px;">
+        <div>
+            <h1 style="font-size: 32px;">SELECT YOUR <span style="color: var(--neon-cyan);">FIGHTER</span></h1>
+            <div style="font-size: 14px; color: var(--text-muted);">Mode: <strong style="color: #FFF; text-transform: uppercase;">{{ game_mode }}</strong> {% if game_mode == 'ai' %}• AI: <strong style="color: var(--neon-yellow);">{{ ai_difficulty|title }}</strong> ({{ ai_personality|title }}){% endif %}</div>
+        </div>
+        <a href="{% url 'game:mode_select' %}" class="cyber-btn cyber-btn-outline" style="padding: 8px 16px; font-size: 13px;">
+            <i class="fa-solid fa-arrow-left"></i> Change Mode
+        </a>
+    </div>
+
+    <form id="battleForm" action="{% url 'game:arena' %}" method="GET">
+        <input type="hidden" name="mode" value="{{ game_mode }}">
+        <input type="hidden" name="difficulty" value="{{ ai_difficulty }}">
+        <input type="hidden" name="personality" value="{{ ai_personality }}">
+        <input type="hidden" name="p1" id="p1CharInput" value="ignis">
+        <input type="hidden" name="p2" id="p2CharInput" value="zephyr">
+        <input type="hidden" name="stage" id="stageCodeInput" value="neo_tokyo">
+
+        <div class="char-select-layout">
+            <!-- Left: Character Cards Grid & Stage Selector -->
+            <div>
+                <div class="roster-grid">
+                    {% for char in characters %}
+                    <div class="char-card {% if forloop.first %}selected{% endif %}" 
+                         data-code="{{ char.code }}"
+                         data-name="{{ char.name }}"
+                         data-title="{{ char.title }}"
+                         data-archetype="{{ char.archetype }}"
+                         data-description="{{ char.description }}"
+                         data-stat-health="{{ char.stat_health }}"
+                         data-stat-speed="{{ char.stat_speed }}"
+                         data-stat-power="{{ char.stat_power }}"
+                         data-stat-defense="{{ char.stat_defense }}"
+                         data-stat-reach="{{ char.stat_reach }}"
+                         data-stat-super="{{ char.stat_super }}"
+                         data-move-light="{{ char.light_attack_name }}"
+                         data-move-heavy="{{ char.heavy_attack_name }}"
+                         data-spec1-name="{{ char.special1_name }}"
+                         data-spec1-desc="{{ char.special1_desc }}"
+                         data-spec2-name="{{ char.special2_name }}"
+                         data-spec2-desc="{{ char.special2_desc }}"
+                         data-super-name="{{ char.super_name }}"
+                         data-super-desc="{{ char.super_desc }}">
+                        
+                        <div class="char-avatar-box">
+                            {% if char.code == 'ignis' %}🔥{% elif char.code == 'zephyr' %}🌪️{% elif char.code == 'goliath' %}⚡{% else %}🌌{% endif %}
+                        </div>
+                        <div class="char-name" style="color: {{ char.primary_color }};">{{ char.name }}</div>
+                        <div class="char-archetype">{{ char.archetype }}</div>
+                    </div>
+                    {% endfor %}
+                </div>
+
+                <!-- Stage Selection -->
+                <h3 style="font-size: 18px; margin-top: 30px; margin-bottom: 12px;">
+                    <i class="fa-solid fa-mountain-sun" style="color: var(--neon-cyan);"></i> Select Battleground
+                </h3>
+                <div class="stages-selector-strip">
+                    {% for stage in stages %}
+                    <div class="stage-card {% if forloop.first %}active-stage{% endif %}" data-stage-code="{{ stage.code }}">
+                        <div style="font-size: 15px; font-weight: 800; color: #FFF;">{{ stage.name }}</div>
+                        <div style="font-size: 12px; color: var(--text-muted); margin-top: 4px;">{{ stage.subtitle }}</div>
+                    </div>
+                    {% endfor %}
+                </div>
+            </div>
+
+            <!-- Right: Character Inspector & Stat Viewer -->
+            <div class="cyber-panel inspector-panel">
+                <div>
+                    <span id="p1ArchetypeBadge" class="rank-pill" style="background: rgba(0, 229, 255, 0.2); color: var(--neon-cyan); margin-bottom: 8px; display: inline-block;">RUSHDOWN</span>
+                    <h2 id="p1NameLabel" style="font-size: 32px; color: var(--neon-pink);">IGNIS</h2>
+                    <div id="p1TitleLabel" style="font-size: 14px; color: var(--text-muted); margin-bottom: 10px;">The Blaze Striker</div>
+                    <p id="p1DescLabel" style="font-size: 14px; color: #CCC; line-height: 1.4; margin-bottom: 20px;">
+                        A fiery hand-to-hand martial artist specializing in rapid high-pressure combinations.
+                    </p>
+                </div>
+
+                <!-- Fighter Stats Radar Bars -->
+                <div class="stat-bars-container">
+                    <div class="stat-row">
+                        <span style="color: #AAA;">HEALTH</span>
+                        <div class="stat-track"><div id="barHealth" class="stat-fill" style="width: 80%;"></div></div>
+                    </div>
+                    <div class="stat-row">
+                        <span style="color: #AAA;">SPEED</span>
+                        <div class="stat-track"><div id="barSpeed" class="stat-fill" style="width: 90%;"></div></div>
+                    </div>
+                    <div class="stat-row">
+                        <span style="color: #AAA;">POWER</span>
+                        <div class="stat-track"><div id="barPower" class="stat-fill" style="width: 70%;"></div></div>
+                    </div>
+                    <div class="stat-row">
+                        <span style="color: #AAA;">DEFENSE</span>
+                        <div class="stat-track"><div id="barDefense" class="stat-fill" style="width: 60%;"></div></div>
+                    </div>
+                    <div class="stat-row">
+                        <span style="color: #AAA;">REACH</span>
+                        <div class="stat-track"><div id="barReach" class="stat-fill" style="width: 50%;"></div></div>
+                    </div>
+                    <div class="stat-row">
+                        <span style="color: #AAA;">SUPER GAIN</span>
+                        <div class="stat-track"><div id="barSuper" class="stat-fill" style="width: 80%;"></div></div>
+                    </div>
+                </div>
+
+                <!-- Moveset Inspector -->
+                <div class="moveset-box">
+                    <div class="move-item">
+                        <div class="move-name" style="color: var(--neon-cyan);"><i class="fa-solid fa-hand"></i> Light: <span id="moveLight" style="color: #FFF;">Flame Jab</span></div>
+                    </div>
+                    <div class="move-item">
+                        <div class="move-name" style="color: var(--neon-cyan);"><i class="fa-solid fa-hand-fist"></i> Heavy: <span id="moveHeavy" style="color: #FFF;">Inferno Kick</span></div>
+                    </div>
+                    <div class="move-item">
+                        <div class="move-name" style="color: var(--neon-pink);"><i class="fa-solid fa-fire"></i> Special 1: <span id="moveSpec1Name" style="color: #FFF;">Dragon Uppercut</span></div>
+                        <div id="moveSpec1Desc" class="move-desc">Rising invincible flame strike.</div>
+                    </div>
+                    <div class="move-item">
+                        <div class="move-name" style="color: var(--neon-pink);"><i class="fa-solid fa-burst"></i> Special 2: <span id="moveSpec2Name" style="color: #FFF;">Solar Flare</span></div>
+                        <div id="moveSpec2Desc" class="move-desc">Plasma fireball projectile.</div>
+                    </div>
+                    <div class="move-item" style="border-left-color: var(--neon-yellow);">
+                        <div class="move-name" style="color: var(--neon-yellow);"><i class="fa-solid fa-star"></i> Super: <span id="moveSuperName" style="color: #FFF;">Cataclysm Kick</span></div>
+                        <div id="moveSuperDesc" class="move-desc">Blazing aerial divekick super.</div>
+                    </div>
+                </div>
+
+                <button type="submit" id="startBattleBtn" class="cyber-btn cyber-btn-primary" style="width: 100%; padding: 16px; font-size: 18px; margin-top: 10px;">
+                    <i class="fa-solid fa-swords"></i> Start Battle
+                </button>
+            </div>
+        </div>
+    </form>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script src="{% static 'js/ui/CharacterSelect.js' %}"></script>
+{% endblock %}

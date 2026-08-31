@@ -1,0 +1,147 @@
+/* Character Select Screen Styles */
+
+.char-select-layout {
+    display: grid;
+    grid-template-columns: 1fr 380px;
+    gap: 30px;
+    margin-top: 20px;
+}
+
+.roster-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+    gap: 20px;
+}
+
+.char-card {
+    background: rgba(14, 18, 38, 0.9);
+    border: 2px solid rgba(0, 229, 255, 0.2);
+    border-radius: 8px;
+    padding: 16px;
+    cursor: pointer;
+    transition: all 0.25s cubic-bezier(0.2, 0.8, 0.2, 1);
+    position: relative;
+    overflow: hidden;
+    transform-style: preserve-3d;
+}
+
+.char-card:hover {
+    border-color: var(--neon-cyan);
+    box-shadow: 0 0 25px rgba(0, 229, 255, 0.4);
+}
+
+.char-card.selected {
+    border-color: var(--neon-pink);
+    box-shadow: 0 0 35px rgba(255, 0, 127, 0.6);
+    background: rgba(25, 15, 35, 0.95);
+}
+
+.char-avatar-box {
+    height: 160px;
+    background: radial-gradient(circle, rgba(0, 229, 255, 0.15) 0%, transparent 70%);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    border-radius: 6px;
+    margin-bottom: 12px;
+    font-size: 54px;
+}
+
+.char-name {
+    font-size: 20px;
+    font-weight: 800;
+    margin-bottom: 4px;
+}
+
+.char-archetype {
+    font-size: 13px;
+    color: var(--neon-cyan);
+    text-transform: uppercase;
+}
+
+/* Inspector / Details Panel */
+.inspector-panel {
+    display: flex;
+    flex-direction: column;
+    gap: 20px;
+}
+
+.stat-bars-container {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+}
+
+.stat-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    font-size: 14px;
+}
+
+.stat-track {
+    width: 60%;
+    height: 8px;
+    background: rgba(255, 255, 255, 0.1);
+    border-radius: 4px;
+    overflow: hidden;
+}
+
+.stat-fill {
+    height: 100%;
+    background: linear-gradient(90deg, var(--neon-cyan), var(--neon-green));
+    border-radius: 4px;
+    transition: width 0.4s ease;
+}
+
+/* Move Descriptions Tabs */
+.moveset-box {
+    background: rgba(10, 12, 24, 0.8);
+    border: 1px solid var(--border-color);
+    padding: 16px;
+    border-radius: 6px;
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+}
+
+.move-item {
+    border-left: 3px solid var(--neon-cyan);
+    padding-left: 10px;
+}
+
+.move-name {
+    font-family: var(--font-heading);
+    font-size: 14px;
+    color: #FFFFFF;
+}
+
+.move-desc {
+    font-size: 13px;
+    color: var(--text-muted);
+    margin-top: 2px;
+}
+
+/* Stages selector bar */
+.stages-selector-strip {
+    display: flex;
+    gap: 16px;
+    margin-top: 24px;
+    overflow-x: auto;
+    padding-bottom: 8px;
+}
+
+.stage-card {
+    min-width: 200px;
+    background: rgba(15, 18, 35, 0.8);
+    border: 2px solid rgba(255, 255, 255, 0.1);
+    border-radius: 6px;
+    padding: 12px;
+    cursor: pointer;
+    transition: all 0.2s ease;
+}
+
+.stage-card.active-stage {
+    border-color: var(--neon-yellow);
+    box-shadow: 0 0 20px rgba(255, 230, 0, 0.4);
+}

@@ -1,0 +1,74 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}Battle Arena — 2D Fighting Game & Online Platform{% endblock %}
+
+{% block content %}
+<div class="container" style="text-align: center; padding-top: 40px;">
+    <!-- Hero Section -->
+    <div style="max-width: 900px; margin: 0 auto 50px;">
+        <div style="display: inline-flex; align-items: center; gap: 8px; background: rgba(0, 229, 255, 0.1); border: 1px solid var(--border-color); padding: 6px 16px; border-radius: 20px; font-size: 14px; margin-bottom: 20px;">
+            <i class="fa-solid fa-fire" style="color: var(--neon-pink);"></i> 60FPS Pure Canvas Combat Engine
+        </div>
+        <h1 style="font-size: 56px; margin-bottom: 16px; line-height: 1.1;">
+            MASTER THE <span style="color: var(--neon-cyan); text-shadow: 0 0 20px var(--neon-cyan);">ARENA</span>
+        </h1>
+        <p style="font-size: 20px; color: var(--text-muted); margin-bottom: 30px;">
+            Original 2D fighting game featuring dynamic frame-accurate physics, multi-tier AI archetypes, deep cancel combos, and an online ELO ranking system.
+        </p>
+        <div style="display: flex; justify-content: center; gap: 20px;">
+            <a href="{% url 'game:mode_select' %}" class="cyber-btn cyber-btn-primary" style="font-size: 18px; padding: 16px 36px;">
+                <i class="fa-solid fa-play"></i> Enter Battle
+            </a>
+            <a href="{% url 'game:training' %}" class="cyber-btn cyber-btn-outline" style="font-size: 18px; padding: 16px 36px;">
+                <i class="fa-solid fa-flask"></i> Training Lab
+            </a>
+        </div>
+    </div>
+
+    <!-- Fighter Roster Showcase -->
+    <h2 style="font-size: 28px; margin-bottom: 24px; text-align: left;"><i class="fa-solid fa-users" style="color: var(--neon-yellow);"></i> Fighter Roster</h2>
+    <div class="roster-grid" style="margin-bottom: 60px;">
+        {% for char in characters %}
+        <div class="cyber-panel" style="text-align: left; padding: 20px;">
+            <div style="display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 12px;">
+                <div>
+                    <h3 style="font-size: 22px; color: {{ char.primary_color }};">{{ char.name }}</h3>
+                    <div style="font-size: 13px; color: var(--text-muted);">{{ char.title }}</div>
+                </div>
+                <span class="rank-pill" style="background: rgba(255, 255, 255, 0.1); color: #FFF; font-size: 11px;">{{ char.difficulty }}</span>
+            </div>
+            <p style="font-size: 14px; color: #BBB; margin-bottom: 16px; min-height: 42px;">{{ char.description }}</p>
+            <div style="font-size: 12px; color: var(--neon-cyan); text-transform: uppercase; font-weight: 700;">
+                <i class="fa-solid fa-bolt"></i> {{ char.archetype }}
+            </div>
+        </div>
+        {% endfor %}
+    </div>
+
+    <!-- Core Engine Features 3-Grid -->
+    <div style="display: grid; grid-template-columns: repeat(3, 1fr); gap: 24px; text-align: left; margin-bottom: 60px;">
+        <div class="cyber-panel">
+            <i class="fa-solid fa-bolt-lightning" style="font-size: 32px; color: var(--neon-yellow); margin-bottom: 14px;"></i>
+            <h3 style="font-size: 18px; margin-bottom: 8px;">Frame-Accurate Combat</h3>
+            <p style="font-size: 15px; color: var(--text-muted);">
+                AABB hitbox/hurtbox matrix, startup/active/recovery windows, hitstun decay, and normal-to-special cancel chains.
+            </p>
+        </div>
+        <div class="cyber-panel">
+            <i class="fa-solid fa-brain" style="font-size: 32px; color: var(--neon-pink); margin-bottom: 14px;"></i>
+            <h3 style="font-size: 18px; margin-bottom: 8px;">Adaptive AI Archetypes</h3>
+            <p style="font-size: 15px; color: var(--text-muted);">
+                Easy to Expert AI brains with defensive turtling, rushdown pressure, whiff punishing, and anti-air reactions.
+            </p>
+        </div>
+        <div class="cyber-panel">
+            <i class="fa-solid fa-trophy" style="font-size: 32px; color: var(--neon-green); margin-bottom: 14px;"></i>
+            <h3 style="font-size: 18px; margin-bottom: 8px;">Ranked Progression</h3>
+            <p style="font-size: 15px; color: var(--text-muted);">
+                Dynamic ELO rating, level progression, unlockable skins, daily missions, and competitive season rankings.
+            </p>
+        </div>
+    </div>
+</div>
+{% endblock %}

@@ -1,0 +1,137 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}{{ profile.display_name }}'s Profile — Battle Arena{% endblock %}
+
+{% block extra_css %}
+<link rel="stylesheet" href="{% static 'css/profile.css' %}">
+{% endblock %}
+
+{% block content %}
+<div class="container" style="max-width: 1100px;">
+    <!-- Profile Header Card -->
+    <div class="cyber-panel profile-header-card">
+        <div class="profile-avatar-large">
+            {% if profile.avatar_icon == 'ignis' %}🔥{% elif profile.avatar_icon == 'zephyr' %}🌪️{% elif profile.avatar_icon == 'goliath' %}⚡{% else %}🌌{% endif %}
+        </div>
+        <div class="profile-info" style="flex: 1;">
+            <div style="display: flex; align-items: center; gap: 14px;">
+                <h1>{{ profile.display_name }}</h1>
+                <span class="rank-pill rank-{{ profile.rank_tier }}">{{ profile.rank_tier }}</span>
+            </div>
+            <div class="profile-title">{{ profile.title }}</div>
+            
+            <!-- Level & XP Progress Bar -->
+            <div style="display: flex; justify-content: space-between; font-size: 14px; color: var(--text-muted); max-width: 400px;">
+                <span>Level <strong>{{ profile.level }}</strong></span>
+                <span>{{ profile.current_xp }} / {{ profile.xp_for_next_level }} XP</span>
+            </div>
+            <div class="xp-progress-bar-container">
+                <div class="xp-progress-fill" style="width: {{ profile.xp_progress_percentage }}%;"></div>
+            </div>
+        </div>
+
+        <div style="text-align: right;">
+            <div style="font-size: 13px; color: var(--text-muted); text-transform: uppercase;">Competitive ELO</div>
+            <div style="font-family: var(--font-heading); font-size: 38px; font-weight: 900; color: var(--neon-cyan);">
+                {{ profile.elo_rating }}
+            </div>
+            <div style="font-size: 12px; color: #888;">Peak: {{ profile.peak_elo }}</div>
+        </div>
+    </div>
+
+    <!-- 4 Stats Summary Grid -->
+    <div class="stats-grid-4">
+        <div class="profile-stat-box">
+            <div style="font-size: 13px; color: var(--text-muted); text-transform: uppercase;">Matches Won</div>
+            <div class="profile-stat-val" style="color: var(--neon-green);">{{ profile.matches_won }}</div>
+            <div style="font-size: 12px; color: #888; margin-top: 4px;">{{ profile.matches_played }} Played</div>
+        </div>
+        <div class="profile-stat-box">
+            <div style="font-size: 13px; color: var(--text-muted); text-transform: uppercase;">Win Rate</div>
+            <div class="profile-stat-val" style="color: var(--neon-yellow);">{{ profile.win_rate }}%</div>
+            <div style="font-size: 12px; color: #888; margin-top: 4px;">{{ profile.matches_lost }} Defeats</div>
+        </div>
+        <div class="profile-stat-box">
+            <div style="font-size: 13px; color: var(--text-muted); text-transform: uppercase;">Max Combo</div>
+            <div class="profile-stat-val" style="color: var(--neon-pink);">{{ profile.highest_combo }} HITS</div>
+            <div style="font-size: 12px; color: #888; margin-top: 4px;">Best Chain</div>
+        </div>
+        <div class="profile-stat-box">
+            <div style="font-size: 13px; color: var(--text-muted); text-transform: uppercase;">Fight Credits</div>
+            <div class="profile-stat-val" style="color: #FFE600;">🪙 {{ profile.fight_credits }}</div>
+            <div style="font-size: 12px; color: #888; margin-top: 4px;">For Skins</div>
+        </div>
+    </div>
+
+    <div style="display: grid; grid-template-columns: 2fr 1fr; gap: 24px;">
+        <!-- Recent Matches -->
+        <div>
+            <h2 style="font-size: 20px; margin-bottom: 16px;"><i class="fa-solid fa-clock-rotate-left" style="color: var(--neon-cyan);"></i> Recent Matches</h2>
+            <div class="cyber-panel" style="padding: 10px;">
+                {% if recent_matches %}
+                <table class="leaderboard-table" style="margin-top: 0;">
+                    <thead>
+                        <tr>
+                            <th>Opponent</th>
+                            <th>Fighter</th>
+                            <th>Score</th>
+                            <th>Result</th>
+                            <th>Date</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for match in recent_matches %}
+                        <tr>
+                            <td>{{ match.player2.username|default:"AI (Normal)" }}</td>
+                            <td style="text-transform: capitalize; color: var(--neon-cyan);">{{ match.p1_character }}</td>
+                            <td><strong>{{ match.p1_rounds_won }} - {{ match.p2_rounds_won }}</strong></td>
+                            <td>
+                                {% if match.winner_side == 'P1' %}
+                                <span class="rank-pill" style="background: rgba(0, 255, 163, 0.2); color: var(--neon-green);">WIN</span>
+                                {% else %}
+                                <span class="rank-pill" style="background: rgba(255, 51, 102, 0.2); color: var(--neon-red);">LOSS</span>
+                                {% endif %}
+                            </td>
+                            <td style="font-size: 13px; color: var(--text-muted);">{{ match.created_at|date:"M d, H:i" }}</td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+                {% else %}
+                <div style="text-align: center; padding: 30px; color: var(--text-muted);">
+                    No matches played yet. <a href="{% url 'game:mode_select' %}">Enter the Arena</a> to start fighting!
+                </div>
+                {% endif %}
+            </div>
+        </div>
+
+        <!-- Preferences / Customization -->
+        {% if is_owner %}
+        <div>
+            <h2 style="font-size: 20px; margin-bottom: 16px;"><i class="fa-solid fa-gear" style="color: var(--neon-yellow);"></i> Preferences</h2>
+            <div class="cyber-panel">
+                <form method="POST">
+                    {% csrf_token %}
+                    <div style="margin-bottom: 14px;">
+                        <label style="font-size: 13px; color: var(--neon-cyan); font-weight: 700;">Nickname</label>
+                        {{ profile_form.nickname }}
+                    </div>
+                    <div style="margin-bottom: 14px;">
+                        <label style="font-size: 13px; color: var(--neon-cyan); font-weight: 700;">Avatar</label>
+                        {{ profile_form.avatar_icon }}
+                    </div>
+                    <div style="margin-bottom: 20px;">
+                        <label style="font-size: 13px; color: var(--neon-cyan); font-weight: 700;">Favorite Fighter</label>
+                        {{ profile_form.favorite_character }}
+                    </div>
+                    <button type="submit" name="update_profile" class="cyber-btn cyber-btn-primary" style="width: 100%; padding: 10px;">
+                        Save Profile
+                    </button>
+                </form>
+            </div>
+        </div>
+        {% endif %}
+    </div>
+</div>
+{% endblock %}

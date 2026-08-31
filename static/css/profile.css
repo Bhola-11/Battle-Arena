@@ -1,0 +1,104 @@
+/* Player Profile & Stats Styles */
+
+.profile-header-card {
+    display: flex;
+    align-items: center;
+    gap: 30px;
+    margin-bottom: 30px;
+}
+
+.profile-avatar-large {
+    width: 120px;
+    height: 120px;
+    border-radius: 50%;
+    border: 3px solid var(--neon-cyan);
+    box-shadow: 0 0 25px rgba(0, 229, 255, 0.4);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 52px;
+    background: rgba(10, 15, 30, 0.9);
+}
+
+.profile-info h1 {
+    font-size: 32px;
+    margin-bottom: 6px;
+}
+
+.profile-title {
+    color: var(--neon-pink);
+    font-weight: 700;
+    font-size: 16px;
+    margin-bottom: 12px;
+}
+
+.xp-progress-bar-container {
+    width: 100%;
+    max-width: 400px;
+    background: rgba(255, 255, 255, 0.1);
+    height: 10px;
+    border-radius: 5px;
+    overflow: hidden;
+    margin-top: 8px;
+}
+
+.xp-progress-fill {
+    height: 100%;
+    background: linear-gradient(90deg, var(--neon-cyan), var(--neon-green));
+    border-radius: 5px;
+}
+
+.stats-grid-4 {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 20px;
+    margin-bottom: 30px;
+}
+
+.profile-stat-box {
+    background: rgba(14, 18, 40, 0.85);
+    border: 1px solid var(--border-color);
+    border-radius: 8px;
+    padding: 20px;
+    text-align: center;
+}
+
+.profile-stat-val {
+    font-family: var(--font-heading);
+    font-size: 28px;
+    font-weight: 900;
+    color: var(--neon-cyan);
+    margin-top: 6px;
+}
+
+.achievements-roster-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+    gap: 16px;
+}
+
+.achievement-card {
+    background: rgba(14, 18, 40, 0.8);
+    border: 1px solid rgba(255, 255, 255, 0.1);
+    border-radius: 6px;
+    padding: 16px;
+    display: flex;
+    align-items: center;
+    gap: 16px;
+    transition: all 0.2s ease;
+}
+
+.achievement-card.unlocked {
+    border-color: var(--neon-yellow);
+    box-shadow: 0 0 15px rgba(255, 230, 0, 0.2);
+}
+
+.achievement-card.locked {
+    opacity: 0.45;
+    filter: grayscale(0.8);
+}
+
+.achievement-icon {
+    font-size: 32px;
+    color: var(--neon-yellow);
+}
