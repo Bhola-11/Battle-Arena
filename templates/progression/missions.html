@@ -1,0 +1,91 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}Daily Missions — Battle Arena{% endblock %}
+
+{% block content %}
+<div class="container" style="max-width: 860px;">
+    {% csrf_token %}
+    <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 30px;">
+        <div>
+            <h1 style="font-size: 32px;">DAILY <span style="color: var(--neon-cyan);">MISSIONS</span></h1>
+            <p style="color: var(--text-muted);">Missions reset daily at 00:00 UTC. Complete all for bonus rewards.</p>
+        </div>
+        <div style="font-size: 14px; color: var(--neon-yellow);">
+            <i class="fa-solid fa-clock"></i> Resets in 8h 24m
+        </div>
+    </div>
+
+    <div style="display: flex; flex-direction: column; gap: 16px;">
+        {% for pm in player_missions %}
+        <div class="cyber-panel" style="display: flex; align-items: center; justify-content: space-between; padding: 20px;">
+            <div style="flex: 1; margin-right: 24px;">
+                <div style="display: flex; align-items: center; gap: 10px; margin-bottom: 6px;">
+                    <h3 style="font-size: 18px; color: #FFF;">{{ pm.mission.title }}</h3>
+                    <span class="rank-pill" style="background: rgba(0, 229, 255, 0.15); color: var(--neon-cyan); font-size: 11px;">
+                        +{{ pm.mission.xp_reward }} XP • +{{ pm.mission.credits_reward }} Credits
+                    </span>
+                </div>
+                <p style="font-size: 14px; color: var(--text-muted); margin-bottom: 12px;">{{ pm.mission.description }}</p>
+
+                <!-- Progress Track -->
+                <div style="display: flex; align-items: center; gap: 12px;">
+                    <div style="flex: 1; height: 8px; background: rgba(255, 255, 255, 0.1); border-radius: 4px; overflow: hidden;">
+                        <div style="width: {{ pm.progress_percentage }}%; height: 100%; background: linear-gradient(90deg, var(--neon-cyan), var(--neon-green));"></div>
+                    </div>
+                    <span style="font-size: 13px; font-family: var(--font-heading); color: #FFF;">
+                        {{ pm.current_progress }} / {{ pm.mission.target_value }}
+                    </span>
+                </div>
+            </div>
+
+            <div>
+                {% if pm.is_claimed %}
+                <button class="cyber-btn" disabled style="background: rgba(255, 255, 255, 0.1); color: #888; cursor: not-allowed; padding: 10px 20px; font-size: 13px;">
+                    <i class="fa-solid fa-check-double"></i> Claimed
+                </button>
+                {% elif pm.is_completed %}
+                <button onclick="claimMissionReward({{ pm.id }}, this)" class="cyber-btn cyber-btn-primary" style="padding: 10px 20px; font-size: 13px;">
+                    <i class="fa-solid fa-gift"></i> Claim Reward
+                </button>
+                {% else %}
+                <a href="{% url 'game:mode_select' %}" class="cyber-btn cyber-btn-outline" style="padding: 10px 20px; font-size: 13px;">
+                    Fight Now
+                </a>
+                {% endif %}
+            </div>
+        </div>
+        {% endfor %}
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+async function claimMissionReward(missionId, btn) {
+    try {
+        const csrfToken = document.querySelector('[name=csrfmiddlewaretoken]').value;
+        const res = await fetch(`/progression/missions/${missionId}/claim/`, {
+            method: 'POST',
+            headers: {
+                'X-CSRFToken': csrfToken,
+                'Content-Type': 'application/json'
+            }
+        });
+        const data = await res.json();
+        if (data.status === 'success') {
+            btn.innerHTML = '<i class="fa-solid fa-check"></i> Claimed!';
+            btn.disabled = true;
+            btn.className = 'cyber-btn';
+            btn.style.background = 'rgba(255, 255, 255, 0.1)';
+            btn.style.color = '#888';
+            if (window.soundFX) window.soundFX.playRoundAnnounce();
+        } else {
+            alert(data.message || "Failed to claim reward.");
+        }
+    } catch (e) {
+        console.error(e);
+    }
+}
+</script>
+{% endblock %}

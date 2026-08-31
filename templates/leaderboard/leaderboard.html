@@ -1,0 +1,132 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}Global Leaderboard — Battle Arena{% endblock %}
+
+{% block extra_css %}
+<link rel="stylesheet" href="{% static 'css/leaderboard.css' %}">
+{% endblock %}
+
+{% block content %}
+<div class="container">
+    <div style="text-align: center; margin-bottom: 20px;">
+        <span class="rank-pill" style="background: rgba(255, 0, 127, 0.2); color: var(--neon-pink); font-size: 12px; margin-bottom: 8px; display: inline-block;">
+            {{ active_season.name|default:"SEASON 1: NEON ASCENSION" }}
+        </span>
+        <h1 style="font-size: 38px;">GLOBAL <span style="color: var(--neon-cyan);">RANKINGS</span></h1>
+        <p style="color: var(--text-muted);">The highest-ranked fighters in the arena world.</p>
+    </div>
+
+    <!-- Leaderboard Filter Tabs -->
+    <div style="display: flex; justify-content: center; gap: 12px; margin-bottom: 30px;">
+        <a href="?tab=elo" class="cyber-btn {% if active_tab == 'elo' %}cyber-btn-primary{% else %}cyber-btn-outline{% endif %}" style="padding: 8px 18px; font-size: 13px;">
+            <i class="fa-solid fa-trophy"></i> ELO Rating
+        </a>
+        <a href="?tab=wins" class="cyber-btn {% if active_tab == 'wins' %}cyber-btn-primary{% else %}cyber-btn-outline{% endif %}" style="padding: 8px 18px; font-size: 13px;">
+            <i class="fa-solid fa-fire"></i> Most Wins
+        </a>
+        <a href="?tab=level" class="cyber-btn {% if active_tab == 'level' %}cyber-btn-primary{% else %}cyber-btn-outline{% endif %}" style="padding: 8px 18px; font-size: 13px;">
+            <i class="fa-solid fa-star"></i> Highest Level
+        </a>
+        <a href="?tab=damage" class="cyber-btn {% if active_tab == 'damage' %}cyber-btn-primary{% else %}cyber-btn-outline{% endif %}" style="padding: 8px 18px; font-size: 13px;">
+            <i class="fa-solid fa-burst"></i> Total Damage
+        </a>
+    </div>
+
+    <!-- Podium for Top 3 -->
+    {% if profiles|length >= 3 %}
+    <div class="podium-container">
+        <!-- Rank 2 -->
+        {% with p2=profiles.1 %}
+        <div class="podium-card podium-2">
+            <div class="podium-crown" style="color: #C0C0C0;"><i class="fa-solid fa-medal"></i></div>
+            <div class="rank-number" style="color: #C0C0C0;">#2</div>
+            <h3 style="font-size: 20px; margin: 6px 0;">{{ p2.display_name }}</h3>
+            <span class="rank-pill rank-{{ p2.rank_tier }}">{{ p2.rank_tier }}</span>
+            <div style="font-family: var(--font-heading); font-size: 24px; color: var(--neon-cyan); margin-top: 10px;">
+                {{ p2.elo_rating }} ELO
+            </div>
+            <div style="font-size: 13px; color: var(--text-muted); margin-top: 4px;">{{ p2.matches_won }} Wins ({{ p2.win_rate }}%)</div>
+        </div>
+        {% endwith %}
+
+        <!-- Rank 1 -->
+        {% with p1=profiles.0 %}
+        <div class="podium-card podium-1">
+            <div class="podium-crown" style="color: #FFD700;"><i class="fa-solid fa-crown"></i></div>
+            <div class="rank-number" style="color: #FFD700; font-size: 28px;">#1</div>
+            <h3 style="font-size: 24px; margin: 6px 0; color: #FFF;">{{ p1.display_name }}</h3>
+            <span class="rank-pill rank-{{ p1.rank_tier }}">{{ p1.rank_tier }}</span>
+            <div style="font-family: var(--font-heading); font-size: 32px; color: var(--neon-yellow); margin-top: 10px;">
+                {{ p1.elo_rating }} ELO
+            </div>
+            <div style="font-size: 14px; color: var(--neon-green); margin-top: 4px;">{{ p1.matches_won }} Wins ({{ p1.win_rate }}%)</div>
+        </div>
+        {% endwith %}
+
+        <!-- Rank 3 -->
+        {% with p3=profiles.2 %}
+        <div class="podium-card podium-3">
+            <div class="podium-crown" style="color: #CD7F32;"><i class="fa-solid fa-award"></i></div>
+            <div class="rank-number" style="color: #CD7F32;">#3</div>
+            <h3 style="font-size: 20px; margin: 6px 0;">{{ p3.display_name }}</h3>
+            <span class="rank-pill rank-{{ p3.rank_tier }}">{{ p3.rank_tier }}</span>
+            <div style="font-family: var(--font-heading); font-size: 24px; color: var(--neon-cyan); margin-top: 10px;">
+                {{ p3.elo_rating }} ELO
+            </div>
+            <div style="font-size: 13px; color: var(--text-muted); margin-top: 4px;">{{ p3.matches_won }} Wins ({{ p3.win_rate }}%)</div>
+        </div>
+        {% endwith %}
+    </div>
+    {% endif %}
+
+    <!-- Global Standings Table -->
+    <div class="cyber-panel" style="padding: 0;">
+        <table class="leaderboard-table">
+            <thead>
+                <tr>
+                    <th style="width: 80px; text-align: center;">Rank</th>
+                    <th>Fighter</th>
+                    <th>Tier</th>
+                    <th>Level</th>
+                    <th>ELO</th>
+                    <th>Record (W - L)</th>
+                    <th>Win Rate</th>
+                    <th>Main</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for profile in profiles %}
+                <tr>
+                    <td style="text-align: center;">
+                        <span class="rank-number" style="{% if forloop.counter == 1 %}color: #FFD700;{% elif forloop.counter == 2 %}color: #C0C0C0;{% elif forloop.counter == 3 %}color: #CD7F32;{% else %}color: var(--text-muted);{% endif %}">
+                            #{{ forloop.counter }}
+                        </span>
+                    </td>
+                    <td>
+                        <a href="{% url 'accounts:profile_detail' profile.user.username %}" style="font-weight: 700; font-size: 16px; color: #FFF;">
+                            {{ profile.display_name }}
+                        </a>
+                        <div style="font-size: 12px; color: var(--text-muted);">{{ profile.title }}</div>
+                    </td>
+                    <td>
+                        <span class="rank-pill rank-{{ profile.rank_tier }}">{{ profile.rank_tier }}</span>
+                    </td>
+                    <td>Lv.{{ profile.level }}</td>
+                    <td style="font-family: var(--font-heading); font-weight: 800; color: var(--neon-cyan);">{{ profile.elo_rating }}</td>
+                    <td>{{ profile.matches_won }}W - {{ profile.matches_lost }}L</td>
+                    <td style="color: var(--neon-green); font-weight: 700;">{{ profile.win_rate }}%</td>
+                    <td style="color: var(--text-muted);">{{ profile.favorite_character }}</td>
+                </tr>
+                {% empty %}
+                <tr>
+                    <td colspan="8" style="text-align: center; padding: 40px; color: var(--text-muted);">
+                        No ranked fighters recorded yet. Complete a battle to claim the #1 spot!
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+{% endblock %}
