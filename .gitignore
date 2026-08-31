@@ -1,0 +1,11 @@
+__pycache__/
+*.py[cod]
+*$py.class
+*.sqlite3
+.pytest_cache/
+staticfiles/
+node_modules/
+.env
+BattleArena_Project.zip
+package_project.py
+scratch/
