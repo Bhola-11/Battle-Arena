@@ -86,6 +86,8 @@ python -m venv venv
 .\venv\Scripts\activate
 # On Linux/macOS:
 source venv/bin/activate
+# Copy configuration
+cp example.env .env
 ```
 
 ### 3. Install Dependencies

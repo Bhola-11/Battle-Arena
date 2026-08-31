@@ -6,6 +6,9 @@ __pycache__/
 staticfiles/
 node_modules/
 .env
-BattleArena_Project.zip
+.env.*
+.env.example
+*.zip
 package_project.py
+package_full_with_git.py
 scratch/
