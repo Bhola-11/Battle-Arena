@@ -1,0 +1,67 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}Combat Match History — Battle Arena{% endblock %}
+
+{% block content %}
+<div class="container" style="max-width: 1080px;">
+    <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 24px;">
+        <div>
+            <h1 style="font-size: 32px;">MATCH <span style="color: var(--neon-cyan);">HISTORY</span></h1>
+            <p style="color: var(--text-muted);">Your recent combat encounters, round performance, and telemetry logs.</p>
+        </div>
+        <a href="{% url 'game:mode_select' %}" class="cyber-btn cyber-btn-primary" style="padding: 10px 20px; font-size: 14px;">
+            <i class="fa-solid fa-gamepad"></i> New Match
+        </a>
+    </div>
+
+    <div class="cyber-panel" style="padding: 0;">
+        <table class="leaderboard-table">
+            <thead>
+                <tr>
+                    <th>Match ID</th>
+                    <th>Mode</th>
+                    <th>Opponent</th>
+                    <th>Fighter Matchup</th>
+                    <th>Rounds</th>
+                    <th>Result</th>
+                    <th>XP Earned</th>
+                    <th>Date</th>
+                    <th>Details</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for m in matches %}
+                <tr>
+                    <td style="font-family: var(--font-heading); font-weight: 700; color: var(--text-muted);">#{{ m.id }}</td>
+                    <td><span class="rank-pill" style="background: rgba(255, 255, 255, 0.1); color: #FFF; font-size: 10px;">{{ m.mode }}</span></td>
+                    <td>{{ m.player2.username|default:"AI" }} {% if m.mode == 'AI' %}({{ m.ai_difficulty|title }}){% endif %}</td>
+                    <td><strong style="text-transform: capitalize; color: var(--neon-cyan);">{{ m.p1_character }}</strong> vs <span style="text-transform: capitalize; color: var(--neon-pink);">{{ m.p2_character }}</span></td>
+                    <td><strong>{{ m.p1_rounds_won }} - {{ m.p2_rounds_won }}</strong></td>
+                    <td>
+                        {% if m.winner_side == 'P1' %}
+                        <span class="rank-pill" style="background: rgba(0, 255, 163, 0.2); color: var(--neon-green);">VICTORY</span>
+                        {% else %}
+                        <span class="rank-pill" style="background: rgba(255, 51, 102, 0.2); color: var(--neon-red);">DEFEAT</span>
+                        {% endif %}
+                    </td>
+                    <td style="color: var(--neon-yellow); font-weight: 700;">+{{ m.p1_xp_earned }}</td>
+                    <td style="font-size: 13px; color: var(--text-muted);">{{ m.created_at|date:"M d, H:i" }}</td>
+                    <td>
+                        <a href="{% url 'combat:match_detail' m.id %}" class="cyber-btn cyber-btn-outline" style="padding: 4px 10px; font-size: 11px;">
+                            View Logs
+                        </a>
+                    </td>
+                </tr>
+                {% empty %}
+                <tr>
+                    <td colspan="9" style="text-align: center; padding: 40px; color: var(--text-muted);">
+                        No matches recorded. Fight in the arena to generate match history!
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+{% endblock %}
