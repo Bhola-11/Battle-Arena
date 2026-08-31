@@ -1,0 +1,97 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}Select Game Mode — Battle Arena{% endblock %}
+
+{% block content %}
+<div class="container" style="max-width: 1080px; padding-top: 30px;">
+    <h1 style="text-align: center; font-size: 38px; margin-bottom: 8px;">
+        CHOOSE YOUR <span style="color: var(--neon-cyan);">ARENA MODE</span>
+    </h1>
+    <p style="text-align: center; color: var(--text-muted); margin-bottom: 40px;">
+        Select match rules, combatant configurations, and battle parameters.
+    </p>
+
+    <div style="display: grid; grid-template-columns: repeat(3, 1fr); gap: 24px;">
+        <!-- 1. Player vs AI -->
+        <div class="cyber-panel" style="display: flex; flex-direction: column; justify-content: space-between;">
+            <div>
+                <div style="font-size: 40px; color: var(--neon-cyan); margin-bottom: 16px;">
+                    <i class="fa-solid fa-robot"></i>
+                </div>
+                <h2 style="font-size: 22px; margin-bottom: 10px;">Player vs AI</h2>
+                <p style="font-size: 15px; color: var(--text-muted); margin-bottom: 20px;">
+                    Challenge intelligent AI agents across 4 difficulty tiers and tactical fighting behaviors.
+                </p>
+
+                <!-- AI Parameters Form -->
+                <form action="{% url 'game:character_select' %}" method="GET">
+                    <input type="hidden" name="mode" value="ai">
+                    <div style="margin-bottom: 14px;">
+                        <label style="font-size: 13px; color: var(--neon-cyan); text-transform: uppercase; font-weight: 700;">Difficulty</label>
+                        <select name="difficulty" class="cyber-input" style="margin-top: 4px; font-size: 15px; padding: 8px 12px;">
+                            <option value="easy">Easy (Learning)</option>
+                            <option value="normal" selected>Normal (Standard)</option>
+                            <option value="hard">Hard (Competitive)</option>
+                            <option value="expert">Expert (Frame-Perfect)</option>
+                        </select>
+                    </div>
+                    <div style="margin-bottom: 24px;">
+                        <label style="font-size: 13px; color: var(--neon-cyan); text-transform: uppercase; font-weight: 700;">AI Behavior</label>
+                        <select name="personality" class="cyber-input" style="margin-top: 4px; font-size: 15px; padding: 8px 12px;">
+                            <option value="balanced" selected>Balanced (Zoning & Neutral)</option>
+                            <option value="aggressive">Aggressive (Relentless Rushdown)</option>
+                            <option value="defensive">Defensive (Turtling & Whiff Punish)</option>
+                            <option value="combo">Combo-Master (High Damage Chains)</option>
+                        </select>
+                    </div>
+                    <button type="submit" class="cyber-btn cyber-btn-primary" style="width: 100%;">
+                        Select Fighters <i class="fa-solid fa-arrow-right"></i>
+                    </button>
+                </form>
+            </div>
+        </div>
+
+        <!-- 2. Local Versus -->
+        <div class="cyber-panel" style="display: flex; flex-direction: column; justify-content: space-between;">
+            <div>
+                <div style="font-size: 40px; color: var(--neon-pink); margin-bottom: 16px;">
+                    <i class="fa-solid fa-people-arrows"></i>
+                </div>
+                <h2 style="font-size: 22px; margin-bottom: 10px;">Local 2-Player</h2>
+                <p style="font-size: 15px; color: var(--text-muted); margin-bottom: 20px;">
+                    Face off against a friend on the same keyboard in local arcade competition.
+                </p>
+                <div style="background: rgba(10, 12, 24, 0.8); padding: 14px; border-radius: 6px; font-size: 13px; margin-bottom: 24px; color: #AAA;">
+                    <div><strong>P1:</strong> WASD + F (LP), G (HP), R (SP), Space (EX)</div>
+                    <div style="margin-top: 6px;"><strong>P2:</strong> Arrows + Num4 (LP), Num5 (HP), Num6 (SP), Num0 (EX)</div>
+                </div>
+            </div>
+            <a href="{% url 'game:character_select' %}?mode=local" class="cyber-btn cyber-btn-accent" style="width: 100%;">
+                Start 2-Player Match <i class="fa-solid fa-arrow-right"></i>
+            </a>
+        </div>
+
+        <!-- 3. Training Mode -->
+        <div class="cyber-panel" style="display: flex; flex-direction: column; justify-content: space-between;">
+            <div>
+                <div style="font-size: 40px; color: var(--neon-yellow); margin-bottom: 16px;">
+                    <i class="fa-solid fa-flask"></i>
+                </div>
+                <h2 style="font-size: 22px; margin-bottom: 10px;">Training Lab</h2>
+                <p style="font-size: 15px; color: var(--text-muted); margin-bottom: 20px;">
+                    Practice combos with live hitbox/hurtbox displays, frame advantage meters, and dummy state controls.
+                </p>
+                <ul style="list-style: none; font-size: 14px; color: #BBB; display: flex; flex-direction: column; gap: 8px; margin-bottom: 24px;">
+                    <li><i class="fa-solid fa-check" style="color: var(--neon-green);"></i> Live Hitbox Overlay (Key H)</li>
+                    <li><i class="fa-solid fa-check" style="color: var(--neon-green);"></i> Frame Advantage Tracker</li>
+                    <li><i class="fa-solid fa-check" style="color: var(--neon-green);"></i> Infinite Health & Super</li>
+                </ul>
+            </div>
+            <a href="{% url 'game:character_select' %}?mode=training" class="cyber-btn cyber-btn-outline" style="width: 100%;">
+                Enter Training Lab <i class="fa-solid fa-arrow-right"></i>
+            </a>
+        </div>
+    </div>
+</div>
+{% endblock %}

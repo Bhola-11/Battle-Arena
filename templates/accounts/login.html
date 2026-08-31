@@ -1,0 +1,37 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}Fighter Login — Battle Arena{% endblock %}
+
+{% block content %}
+<div class="container" style="max-width: 480px; padding-top: 50px;">
+    <div class="cyber-panel">
+        <h1 style="font-size: 26px; text-align: center; margin-bottom: 8px;">
+            FIGHTER <span style="color: var(--neon-cyan);">LOGIN</span>
+        </h1>
+        <p style="text-align: center; font-size: 14px; color: var(--text-muted); margin-bottom: 24px;">
+            Access your rank tier, combat telemetry, and daily missions.
+        </p>
+
+        <form method="POST">
+            {% csrf_token %}
+            <div style="margin-bottom: 16px;">
+                <label style="font-size: 13px; color: var(--neon-cyan); text-transform: uppercase; font-weight: 700;">Username</label>
+                <input type="text" name="username" class="cyber-input" required autofocus placeholder="Enter fighter tag">
+            </div>
+            <div style="margin-bottom: 24px;">
+                <label style="font-size: 13px; color: var(--neon-cyan); text-transform: uppercase; font-weight: 700;">Password</label>
+                <input type="password" name="password" class="cyber-input" required placeholder="Enter password">
+            </div>
+
+            <button type="submit" class="cyber-btn cyber-btn-primary" style="width: 100%; padding: 14px;">
+                <i class="fa-solid fa-right-to-bracket"></i> Login to Arena
+            </button>
+        </form>
+
+        <div style="text-align: center; margin-top: 20px; font-size: 14px; color: var(--text-muted);">
+            New contender? <a href="{% url 'accounts:register' %}" style="color: var(--neon-pink); font-weight: 700;">Register Fighter Tag</a>
+        </div>
+    </div>
+</div>
+{% endblock %}

@@ -1,0 +1,45 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}Register Fighter — Battle Arena{% endblock %}
+
+{% block content %}
+<div class="container" style="max-width: 480px; padding-top: 40px;">
+    <div class="cyber-panel">
+        <h1 style="font-size: 26px; text-align: center; margin-bottom: 8px;">
+            JOIN THE <span style="color: var(--neon-pink);">ARENA</span>
+        </h1>
+        <p style="text-align: center; font-size: 14px; color: var(--text-muted); margin-bottom: 24px;">
+            Create your fighter profile to climb the ELO ranks and earn trophies.
+        </p>
+
+        <form method="POST">
+            {% csrf_token %}
+            <div style="margin-bottom: 16px;">
+                <label style="font-size: 13px; color: var(--neon-cyan); text-transform: uppercase; font-weight: 700;">Fighter Tag (Username)</label>
+                {{ form.username }}
+            </div>
+            <div style="margin-bottom: 16px;">
+                <label style="font-size: 13px; color: var(--neon-cyan); text-transform: uppercase; font-weight: 700;">Email Address</label>
+                {{ form.email }}
+            </div>
+            <div style="margin-bottom: 16px;">
+                <label style="font-size: 13px; color: var(--neon-cyan); text-transform: uppercase; font-weight: 700;">Password</label>
+                {{ form.password }}
+            </div>
+            <div style="margin-bottom: 24px;">
+                <label style="font-size: 13px; color: var(--neon-cyan); text-transform: uppercase; font-weight: 700;">Confirm Password</label>
+                {{ form.password_confirm }}
+            </div>
+
+            <button type="submit" class="cyber-btn cyber-btn-accent" style="width: 100%; padding: 14px;">
+                <i class="fa-solid fa-user-plus"></i> Create Fighter Tag
+            </button>
+        </form>
+
+        <div style="text-align: center; margin-top: 20px; font-size: 14px; color: var(--text-muted);">
+            Already have an account? <a href="{% url 'accounts:login' %}">Login here</a>
+        </div>
+    </div>
+</div>
+{% endblock %}

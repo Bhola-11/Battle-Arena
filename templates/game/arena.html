@@ -1,0 +1,118 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}Arena Battle — {{ p1_code|upper }} vs {{ p2_code|upper }}{% endblock %}
+
+{% block extra_css %}
+<link rel="stylesheet" href="{% static 'css/arena.css' %}">
+{% endblock %}
+
+{% block content %}
+<div class="container arena-wrapper">
+    <!-- CSRF Token for telemetry POST -->
+    {% csrf_token %}
+
+    <!-- 60FPS Game Canvas -->
+    <div class="canvas-container">
+        <canvas id="battleCanvas"></canvas>
+    </div>
+
+    <!-- Quick Control Bar below Canvas -->
+    <div class="arena-controls-bar">
+        <div class="control-group">
+            <span style="color: var(--neon-cyan); font-weight: 700;">P1 Controls:</span>
+            <span><span class="kbd-badge">W/A/S/D</span> Move</span>
+            <span><span class="kbd-badge">F</span> Light</span>
+            <span><span class="kbd-badge">G</span> Heavy</span>
+            <span><span class="kbd-badge">R</span> Special</span>
+            <span><span class="kbd-badge">C</span> Block</span>
+            <span><span class="kbd-badge">SPACE</span> Super</span>
+        </div>
+        <div class="control-group">
+            <span><span class="kbd-badge">P</span> Pause</span>
+            <span><span class="kbd-badge">H</span> Toggle Hitboxes</span>
+            <a href="{% url 'game:mode_select' %}" class="cyber-btn cyber-btn-outline" style="padding: 4px 12px; font-size: 12px;">
+                Quit Arena
+            </a>
+        </div>
+    </div>
+</div>
+
+<!-- Match Results Modal -->
+<div id="matchResultsModal" class="modal-backdrop">
+    <div class="results-modal">
+        <h1 id="resTitle" class="winner-glow">VICTORY 🏆</h1>
+        <div style="font-size: 16px; color: var(--text-muted); margin-top: 4px;">FINAL ROUND SCORE</div>
+        <div id="resScore" style="font-family: var(--font-heading); font-size: 36px; font-weight: 900; margin: 10px 0;">2 - 0</div>
+
+        <div class="results-stats-grid">
+            <div class="stat-box">
+                <div class="stat-label">XP Gained</div>
+                <div id="resXpEarned" class="stat-value" style="color: var(--neon-green);">+160 XP</div>
+            </div>
+            <div class="stat-box">
+                <div class="stat-label">ELO Rating</div>
+                <div id="resEloDelta" class="stat-value" style="color: var(--neon-cyan);">+15 ELO</div>
+            </div>
+            <div class="stat-box" style="grid-column: span 2;">
+                <div class="stat-label">Fighter Standing</div>
+                <div id="resLevel" class="stat-value" style="color: var(--neon-yellow); font-size: 18px;">Level 1 (Bronze)</div>
+            </div>
+        </div>
+
+        <div style="display: flex; gap: 14px; justify-content: center;">
+            <button onclick="location.reload()" class="cyber-btn cyber-btn-primary" style="padding: 12px 24px;">
+                <i class="fa-solid fa-rotate-right"></i> Rematch
+            </a>
+            <a href="{% url 'game:mode_select' %}" class="cyber-btn cyber-btn-outline" style="padding: 12px 24px;">
+                Mode Select
+            </a>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<!-- Core Engine Scripts -->
+<script src="{% static 'js/engine/Vector2D.js' %}"></script>
+<script src="{% static 'js/engine/Hitbox.js' %}"></script>
+<script src="{% static 'js/engine/Physics.js' %}"></script>
+<script src="{% static 'js/engine/ParticleEngine.js' %}"></script>
+<script src="{% static 'js/engine/AnimationRenderer.js' %}"></script>
+
+<!-- Fighters -->
+<script src="{% static 'js/fighters/FighterBase.js' %}"></script>
+<script src="{% static 'js/fighters/Ignis.js' %}"></script>
+<script src="{% static 'js/fighters/Zephyr.js' %}"></script>
+<script src="{% static 'js/fighters/Goliath.js' %}"></script>
+<script src="{% static 'js/fighters/Nyx.js' %}"></script>
+
+<!-- AI Brain -->
+<script src="{% static 'js/ai/BehaviorTree.js' %}"></script>
+<script src="{% static 'js/ai/FighterAI.js' %}"></script>
+
+<!-- UI Overlays & Orchestration -->
+<script src="{% static 'js/ui/HUD.js' %}"></script>
+<script src="{% static 'js/ui/InputDisplay.js' %}"></script>
+<script src="{% static 'js/ui/TrainingOverlay.js' %}"></script>
+<script src="{% static 'js/arena_main.js' %}"></script>
+
+<script>
+    document.addEventListener('DOMContentLoaded', () => {
+        const matchConfig = {
+            mode: "{{ game_mode }}",
+            p1Code: "{{ p1_code }}",
+            p2Code: "{{ p2_code }}",
+            aiDifficulty: "{{ difficulty }}",
+            aiPersonality: "{{ personality }}",
+            stageCode: "{{ stage_code }}",
+            p1Skin: "{{ p1_skin }}",
+            p2Skin: "{{ p2_skin }}",
+            isTraining: {{ is_training|yesno:"true,false" }}
+        };
+
+        const match = new ArenaMatchManager(matchConfig);
+        match.loop();
+    });
+</script>
+{% endblock %}

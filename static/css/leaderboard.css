@@ -1,0 +1,72 @@
+/* Leaderboard Styles */
+
+.podium-container {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 24px;
+    margin: 30px 0 40px;
+    align-items: flex-end;
+}
+
+.podium-card {
+    background: rgba(14, 18, 40, 0.9);
+    border: 2px solid var(--border-color);
+    border-radius: 12px;
+    padding: 24px;
+    text-align: center;
+    position: relative;
+    box-shadow: 0 10px 30px rgba(0, 0, 0, 0.6);
+}
+
+.podium-1 {
+    order: 2;
+    border-color: #FFD700;
+    box-shadow: 0 0 35px rgba(255, 215, 0, 0.4);
+    transform: translateY(-20px);
+}
+
+.podium-2 {
+    order: 1;
+    border-color: #C0C0C0;
+}
+
+.podium-3 {
+    order: 3;
+    border-color: #CD7F32;
+}
+
+.podium-crown {
+    font-size: 36px;
+    margin-bottom: 8px;
+}
+
+.leaderboard-table {
+    width: 100%;
+    border-collapse: collapse;
+    margin-top: 20px;
+}
+
+.leaderboard-table th {
+    font-family: var(--font-heading);
+    font-size: 14px;
+    text-transform: uppercase;
+    color: var(--text-muted);
+    padding: 16px;
+    text-align: left;
+    border-bottom: 2px solid var(--border-color);
+}
+
+.leaderboard-table td {
+    padding: 16px;
+    border-bottom: 1px solid rgba(255, 255, 255, 0.05);
+}
+
+.leaderboard-table tr:hover {
+    background: rgba(0, 229, 255, 0.05);
+}
+
+.rank-number {
+    font-family: var(--font-heading);
+    font-size: 20px;
+    font-weight: 800;
+}
