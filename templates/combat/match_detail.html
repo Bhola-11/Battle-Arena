@@ -1,0 +1,99 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}Match #{{ match.id }} Telemetry — Battle Arena{% endblock %}
+
+{% block content %}
+<div class="container" style="max-width: 900px;">
+    <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 24px;">
+        <div>
+            <h1 style="font-size: 28px;">MATCH #{{ match.id }} <span style="color: var(--neon-cyan);">TELEMETRY</span></h1>
+            <p style="color: var(--text-muted);">Recorded on {{ match.created_at|date:"F j, Y, g:i a" }}</p>
+        </div>
+        <a href="{% url 'combat:history' %}" class="cyber-btn cyber-btn-outline" style="padding: 8px 16px; font-size: 13px;">
+            <i class="fa-solid fa-arrow-left"></i> Back to History
+        </a>
+    </div>
+
+    <!-- Match Summary Card -->
+    <div class="cyber-panel" style="margin-bottom: 24px;">
+        <div style="display: flex; justify-content: space-between; align-items: center;">
+            <div style="text-align: left;">
+                <div style="font-size: 12px; color: var(--text-muted); text-transform: uppercase;">Player 1</div>
+                <div style="font-family: var(--font-heading); font-size: 24px; color: var(--neon-cyan);">{{ match.player1.username }}</div>
+                <div style="text-transform: capitalize; color: #FFF;">Character: {{ match.p1_character }}</div>
+            </div>
+
+            <div style="text-align: center;">
+                <div style="font-family: var(--font-heading); font-size: 44px; font-weight: 900; color: #FFF;">
+                    {{ match.p1_rounds_won }} - {{ match.p2_rounds_won }}
+                </div>
+                {% if match.winner_side == 'P1' %}
+                <span class="rank-pill" style="background: rgba(0, 255, 163, 0.2); color: var(--neon-green);">P1 VICTORY</span>
+                {% else %}
+                <span class="rank-pill" style="background: rgba(255, 51, 102, 0.2); color: var(--neon-red);">P2 VICTORY</span>
+                {% endif %}
+            </div>
+
+            <div style="text-align: right;">
+                <div style="font-size: 12px; color: var(--text-muted); text-transform: uppercase;">Opponent</div>
+                <div style="font-family: var(--font-heading); font-size: 24px; color: var(--neon-pink);">{{ match.player2.username|default:"AI" }}</div>
+                <div style="text-transform: capitalize; color: #FFF;">Character: {{ match.p2_character }}</div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Combat Stats Breakdown -->
+    <div style="display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; margin-bottom: 24px;">
+        <div class="cyber-panel" style="text-align: center; padding: 16px;">
+            <div style="font-size: 12px; color: var(--text-muted); text-transform: uppercase;">Max Combo Chain</div>
+            <div style="font-family: var(--font-heading); font-size: 26px; color: var(--neon-yellow); margin-top: 4px;">
+                {{ match.max_combo_p1 }} HITS
+            </div>
+        </div>
+        <div class="cyber-panel" style="text-align: center; padding: 16px;">
+            <div style="font-size: 12px; color: var(--text-muted); text-transform: uppercase;">Damage Inflicted</div>
+            <div style="font-family: var(--font-heading); font-size: 26px; color: var(--neon-pink); margin-top: 4px;">
+                {{ match.total_damage_p1 }} HP
+            </div>
+        </div>
+        <div class="cyber-panel" style="text-align: center; padding: 16px;">
+            <div style="font-size: 12px; color: var(--text-muted); text-transform: uppercase;">XP / ELO Delta</div>
+            <div style="font-family: var(--font-heading); font-size: 26px; color: var(--neon-green); margin-top: 4px;">
+                +{{ match.p1_xp_earned }} / +{{ match.p1_elo_delta }}
+            </div>
+        </div>
+    </div>
+
+    <!-- Round Details -->
+    <h2 style="font-size: 20px; margin-bottom: 14px;"><i class="fa-solid fa-list-check" style="color: var(--neon-yellow);"></i> Round-by-Round Breakdown</h2>
+    <div class="cyber-panel" style="padding: 0;">
+        <table class="leaderboard-table">
+            <thead>
+                <tr>
+                    <th>Round</th>
+                    <th>Winner</th>
+                    <th>P1 HP Remaining</th>
+                    <th>P2 HP Remaining</th>
+                    <th>Perfect Round</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for r in match.rounds.all %}
+                <tr>
+                    <td><strong>Round {{ r.round_number }}</strong></td>
+                    <td><span class="rank-pill" style="background: rgba(0, 229, 255, 0.15); color: var(--neon-cyan);">{{ r.winner_side }}</span></td>
+                    <td>{{ r.p1_remaining_hp }} HP</td>
+                    <td>{{ r.p2_remaining_hp }} HP</td>
+                    <td>{% if r.is_perfect %}<span style="color: var(--neon-yellow); font-weight: 700;">★ PERFECT</span>{% else %}-{% endif %}</td>
+                </tr>
+                {% empty %}
+                <tr>
+                    <td colspan="5" style="text-align: center; padding: 20px; color: var(--text-muted);">No individual round telemetry logged.</td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+{% endblock %}
